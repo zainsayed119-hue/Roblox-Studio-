@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Roblox Studio — Build Your World</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Cinzel+Decorative:wght@400;700;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,600&family=Raleway:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue-deep: #0a0e2e;
+    --blue-mid: #0d1b4b;
+    --blue-bright: #1a3a8f;
+    --blue-electric: #2563eb;
+    --blue-neon: #38bdf8;
+    --blue-glow: #7dd3fc;
+    --gold: #f5c842;
+    --gold-soft: #fde68a;
+    --white: #f0f4ff;
+    --white-dim: rgba(240,244,255,0.7);
+    --white-faint: rgba(240,244,255,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--blue-deep);
+    color: var(--white);
+    font-family: 'Raleway', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ─── STARFIELD BACKGROUND ─── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 50% at 50% 0%, rgba(37,99,235,0.18) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 30% at 80% 20%, rgba(56,189,248,0.10) 0%, transparent 50%),
+      radial-gradient(ellipse 60% 40% at 10% 70%, rgba(26,58,143,0.15) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* stars */
+  .stars {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .stars span {
+    position: absolute;
+    border-radius: 50%;
+    background: white;
+    animation: twinkle var(--dur, 4s) infinite ease-in-out var(--delay, 0s);
+    opacity: 0;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0; transform: scale(0.8); }
+    50% { opacity: var(--max-op, 0.8); transform: scale(1.2); }
+  }
+
+  /* ─── FADE-IN OBSERVER ─── */
+  .fade-in {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.9s cubic-bezier(.22,1,.36,1), transform 0.9s cubic-bezier(.22,1,.36,1);
+  }
+  .fade-in.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .fade-in-left {
+    opacity: 0;
+    transform: translateX(-50px);
+    transition: opacity 0.9s cubic-bezier(.22,1,.36,1), transform 0.9s cubic-bezier(.22,1,.36,1);
+  }
+  .fade-in-left.visible { opacity: 1; transform: translateX(0); }
+  .fade-in-right {
+    opacity: 0;
+    transform: translateX(50px);
+    transition: opacity 0.9s cubic-bezier(.22,1,.36,1), transform 0.9s cubic-bezier(.22,1,.36,1);
+  }
+  .fade-in-right.visible { opacity: 1; transform: translateX(0); }
+
+  /* delay helpers */
+  .d1 { transition-delay: 0.1s; }
+  .d2 { transition-delay: 0.25s; }
+  .d3 { transition-delay: 0.4s; }
+  .d4 { transition-delay: 0.55s; }
+  .d5 { transition-delay: 0.7s; }
+
+  /* ─── LAYOUT ─── */
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 2rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 6rem 2rem 4rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-eyebrow {
+    font-family: 'Raleway', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--blue-neon);
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 1s cubic-bezier(.22,1,.36,1) 0.3s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(2.8rem, 7vw, 6.5rem);
+    font-weight: 900;
+    line-height: 1.05;
+    margin-bottom: 1rem;
+    background: linear-gradient(135deg, #fff 0%, var(--blue-glow) 40%, var(--gold) 80%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    opacity: 0;
+    animation: fadeUp 1s cubic-bezier(.22,1,.36,1) 0.5s forwards;
+    text-shadow: none;
+    filter: drop-shadow(0 0 40px rgba(56,189,248,0.3));
+  }
+
+  .hero-subtitle {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.3rem, 3vw, 2.2rem);
+    font-style: italic;
+    font-weight: 300;
+    color: var(--white-dim);
+    margin-bottom: 3rem;
+    opacity: 0;
+    animation: fadeUp 1s cubic-bezier(.22,1,.36,1) 0.7s forwards;
+  }
+
+  .hero-badge {
+    display: inline-block;
+    background: var(--white-faint);
+    border: 1px solid rgba(56,189,248,0.3);
+    border-radius: 100px;
+    padding: 0.5rem 1.5rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--blue-neon);
+    letter-spacing: 0.1em;
+    opacity: 0;
+    animation: fadeUp 1s cubic-bezier(.22,1,.36,1) 0.9s forwards;
+  }
+
+  .hero-scroll {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--white-dim);
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    animation: fadeIn 1s 1.5s both;
+  }
+  .hero-scroll-line {
+    width: 1px;
+    height: 50px;
+    background: linear-gradient(to bottom, var(--blue-neon), transparent);
+    animation: scrollPulse 2s infinite;
+  }
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.4; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.1); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; } to { opacity: 1; }
+  }
+
+  /* ─── DIVIDER ─── */
+  .divider {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    height: 1px;
+    background: linear-gradient(to right, transparent, rgba(56,189,248,0.4), transparent);
+    position: relative;
+    z-index: 1;
+  }
+  .divider::after {
+    content: '✦';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 0.9rem;
+    color: var(--blue-neon);
+    background: var(--blue-deep);
+    padding: 0 1rem;
+  }
+
+  /* ─── SECTIONS ─── */
+  section {
+    padding: 6rem 2rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .section-label {
+    font-family: 'Raleway', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--blue-neon);
+    margin-bottom: 1rem;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4.5vw, 3.8rem);
+    font-weight: 900;
+    line-height: 1.15;
+    margin-bottom: 1.5rem;
+    color: var(--white);
+  }
+
+  .section-title em {
+    font-style: italic;
+    color: var(--gold-soft);
+  }
+
+  .section-body {
+    font-family: 'Raleway', sans-serif;
+    font-size: 1.05rem;
+    line-height: 1.85;
+    color: var(--white-dim);
+    max-width: 680px;
+  }
+
+  /* ─── FEATURE GRID ─── */
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-top: 3.5rem;
+  }
+
+  .feature-card {
+    background: linear-gradient(135deg, rgba(13,27,75,0.8), rgba(26,58,143,0.2));
+    border: 1px solid rgba(56,189,248,0.15);
+    border-radius: 16px;
+    padding: 2rem;
+    transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+    cursor: default;
+  }
+  .feature-card:hover {
+    border-color: rgba(56,189,248,0.5);
+    transform: translateY(-4px);
+    box-shadow: 0 20px 60px rgba(37,99,235,0.2);
+  }
+
+  .feature-icon {
+    font-size: 2.2rem;
+    margin-bottom: 1rem;
+    display: block;
+  }
+
+  .feature-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 0.6rem;
+    color: var(--white);
+  }
+
+  .feature-card p {
+    font-size: 0.92rem;
+    line-height: 1.7;
+    color: var(--white-dim);
+  }
+
+  /* ─── QUOTE ─── */
+  .quote-block {
+    margin: 5rem auto;
+    max-width: 900px;
+    text-align: center;
+    padding: 4rem 3rem;
+    background: linear-gradient(135deg, rgba(37,99,235,0.12), rgba(56,189,248,0.05));
+    border: 1px solid rgba(56,189,248,0.2);
+    border-radius: 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .quote-block::before {
+    content: '"';
+    font-family: 'Playfair Display', serif;
+    font-size: 8rem;
+    color: rgba(56,189,248,0.15);
+    position: absolute;
+    top: -1rem;
+    left: 2rem;
+    line-height: 1;
+  }
+
+  .quote-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.5rem, 3vw, 2.4rem);
+    font-style: italic;
+    font-weight: 300;
+    color: var(--white);
+    line-height: 1.5;
+    margin-bottom: 1.5rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .quote-author {
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--blue-neon);
+  }
+
+  /* ─── STATS ROW ─── */
+  .stats-row {
+    display: flex;
+    justify-content: center;
+    gap: 4rem;
+    flex-wrap: wrap;
+    margin: 4rem 0;
+    position: relative;
+    z-index: 1;
+  }
+  .stat {
+    text-align: center;
+  }
+  .stat-number {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--blue-neon), var(--gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    display: block;
+    margin-bottom: 0.25rem;
+  }
+  .stat-label {
+    font-size: 0.78rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--white-dim);
+  }
+
+  /* ─── TWO-COL ─── */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: center;
+  }
+  @media (max-width: 768px) {
+    .two-col { grid-template-columns: 1fr; gap: 2rem; }
+  }
+
+  /* ─── MOCK EDITOR ─── */
+  .editor-mock {
+    background: #0d1117;
+    border: 1px solid rgba(56,189,248,0.25);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.5), 0 0 60px rgba(37,99,235,0.15);
+  }
+  .editor-top {
+    background: #161b22;
+    padding: 0.75rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-bottom: 1px solid rgba(56,189,248,0.15);
+  }
+  .editor-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+  }
+  .editor-body {
+    padding: 1.5rem;
+    font-family: 'Courier New', monospace;
+    font-size: 0.82rem;
+    line-height: 1.7;
+  }
+  .c-purple { color: #c792ea; }
+  .c-blue { color: #82aaff; }
+  .c-green { color: #c3e88d; }
+  .c-yellow { color: #ffcb6b; }
+  .c-red { color: #f07178; }
+  .c-gray { color: #546e7a; }
+  .c-white { color: #eeffff; }
+
+  /* ─── TIMELINE ─── */
+  .timeline {
+    position: relative;
+    max-width: 700px;
+    margin: 3rem auto;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 22px;
+    top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--blue-neon), var(--blue-electric), transparent);
+  }
+  .timeline-item {
+    display: flex;
+    gap: 1.5rem;
+    margin-bottom: 2.5rem;
+    position: relative;
+  }
+  .timeline-dot {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--blue-electric), var(--blue-neon));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+    box-shadow: 0 0 20px rgba(56,189,248,0.4);
+    z-index: 1;
+  }
+  .timeline-content h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 0.3rem;
+    color: var(--white);
+  }
+  .timeline-content p {
+    font-size: 0.9rem;
+    color: var(--white-dim);
+    line-height: 1.65;
+  }
+
+  /* ─── DOWNLOAD SECTION ─── */
+  .download-section {
+    padding: 8rem 2rem;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+    overflow: hidden;
+  }
+  .download-section::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 60% 60% at 50% 50%, rgba(37,99,235,0.2) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .download-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(2rem, 5vw, 4rem);
+    font-weight: 700;
+    margin-bottom: 1rem;
+    background: linear-gradient(135deg, var(--white) 0%, var(--blue-neon) 60%, var(--gold) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .download-sub {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1.4rem;
+    color: var(--white-dim);
+    margin-bottom: 3.5rem;
+  }
+
+  .download-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    background: linear-gradient(135deg, var(--blue-electric) 0%, var(--blue-bright) 100%);
+    color: white;
+    font-family: 'Raleway', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    padding: 1.1rem 2.8rem;
+    border-radius: 100px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(.22,1,.36,1);
+    box-shadow:
+      0 0 40px rgba(37,99,235,0.5),
+      0 0 80px rgba(37,99,235,0.2),
+      inset 0 1px 0 rgba(255,255,255,0.2);
+    position: relative;
+    overflow: hidden;
+  }
+  .download-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .download-btn:hover {
+    transform: translateY(-3px) scale(1.04);
+    box-shadow:
+      0 0 60px rgba(37,99,235,0.7),
+      0 0 100px rgba(37,99,235,0.3),
+      inset 0 1px 0 rgba(255,255,255,0.2);
+  }
+  .download-btn:hover::before { opacity: 1; }
+  .download-btn:active { transform: translateY(-1px) scale(1.01); }
+
+  .btn-icon { font-size: 1.3rem; }
+
+  /* ─── SUCCESS STATE ─── */
+  .success-banner {
+    display: none;
+    align-items: center;
+    gap: 1rem;
+    background: linear-gradient(135deg, rgba(16,185,129,0.15), rgba(16,185,129,0.05));
+    border: 1px solid rgba(16,185,129,0.4);
+    border-radius: 100px;
+    padding: 1rem 2.5rem;
+    margin-top: 2rem;
+    font-family: 'Raleway', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #6ee7b7;
+    animation: popIn 0.5s cubic-bezier(.34,1.56,.64,1) both;
+    position: relative;
+    z-index: 1;
+  }
+  .success-banner.show { display: inline-flex; }
+
+  .success-check {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #10b981, #059669);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    box-shadow: 0 0 20px rgba(16,185,129,0.5);
+    animation: checkPop 0.6s cubic-bezier(.34,1.56,.64,1) 0.2s both;
+  }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.8) translateY(10px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  @keyframes checkPop {
+    from { transform: scale(0) rotate(-90deg); }
+    to { transform: scale(1) rotate(0); }
+  }
+
+  /* ─── FOOTER ─── */
+  footer {
+    border-top: 1px solid rgba(56,189,248,0.15);
+    padding: 3rem 2rem;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+  }
+  .footer-logo {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--blue-neon), var(--gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.75rem;
+  }
+  .footer-note {
+    font-size: 0.78rem;
+    color: rgba(240,244,255,0.35);
+    letter-spacing: 0.08em;
+  }
+
+  /* ─── TAG CHIPS ─── */
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1.5rem;
+  }
+  .tag {
+    background: rgba(37,99,235,0.15);
+    border: 1px solid rgba(56,189,248,0.2);
+    border-radius: 100px;
+    padding: 0.3rem 0.9rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--blue-neon);
+  }
+
+  /* ─── GLOW ORBS ─── */
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* responsive */
+  @media (max-width: 600px) {
+    .stats-row { gap: 2rem; }
+    .quote-block { padding: 2.5rem 1.5rem; }
+    .quote-block::before { font-size: 5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Stars -->
+<div class="stars" id="stars"></div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="orb" style="width:500px;height:500px;background:rgba(37,99,235,0.12);top:-100px;left:-100px;"></div>
+  <div class="orb" style="width:400px;height:400px;background:rgba(56,189,248,0.08);top:50px;right:-80px;"></div>
+
+  <p class="hero-eyebrow">Welcome to the Future of Creation</p>
+  <h1 class="hero-title">Roblox Studio</h1>
+  <p class="hero-subtitle">𝒲𝒽𝑒𝓇𝑒 𝐼𝓂𝒶𝑔𝒾𝓃𝒶𝓉𝒾𝑜𝓃 𝐵𝑒𝒸𝑜𝓂𝑒𝓈 𝑅𝑒𝒶𝓁𝒾𝓉𝓎</p>
+  <span class="hero-badge">✦ Free to Download &nbsp;·&nbsp; Millions of Creators &nbsp;·&nbsp; Infinite Worlds ✦</span>
+
+  <div class="hero-scroll">
+    <span>Explore</span>
+    <div class="hero-scroll-line"></div>
+  </div>
+</section>
+
+<div class="divider container"></div>
+
+<!-- WHAT IS ROBLOX STUDIO -->
+<section>
+  <div class="container">
+    <div class="two-col">
+      <div class="fade-in-left">
+        <p class="section-label">The Craft</p>
+        <h2 class="section-title">What is <em>Roblox Studio?</em></h2>
+        <p class="section-body">
+          Roblox Studio is the official, free development environment provided by Roblox Corporation — the most powerful tool ever handed to a generation of young creators. It empowers anyone, from a curious ten-year-old to a seasoned game engineer, to design, build, script, and publish immersive 3D experiences enjoyed by millions of players worldwide.
+        </p>
+        <p class="section-body" style="margin-top:1rem;">
+          Whether you dream of open-world adventures, obstacle courses, role-playing games, or physics sandboxes — Roblox Studio is the canvas, and you hold the brush.
+        </p>
+        <div class="tags">
+          <span class="tag">Game Engine</span>
+          <span class="tag">3D Builder</span>
+          <span class="tag">Lua Scripting</span>
+          <span class="tag">Cloud Publishing</span>
+          <span class="tag">Free Forever</span>
+        </div>
+      </div>
+      <div class="fade-in-right d2">
+        <div class="editor-mock">
+          <div class="editor-top">
+            <div class="editor-dot" style="background:#ff5f57;"></div>
+            <div class="editor-dot" style="background:#febc2e;"></div>
+            <div class="editor-dot" style="background:#28c840;"></div>
+            <span style="font-size:0.72rem;color:#546e7a;margin-left:0.5rem;">Script.lua — Roblox Studio</span>
+          </div>
+          <div class="editor-body">
+            <div><span class="c-gray">-- 🌟 My First Roblox Game</span></div>
+            <div><span class="c-gray">-- Welcome to Studio!</span></div>
+            <br>
+            <div><span class="c-purple">local</span> <span class="c-blue">Players</span> <span class="c-white">= game:</span><span class="c-yellow">GetService</span><span class="c-white">(</span><span class="c-green">"Players"</span><span class="c-white">)</span></div>
+            <div><span class="c-purple">local</span> <span class="c-blue">ReplicatedStorage</span> <span class="c-white">= game:</span><span class="c-yellow">GetService</span><span class="c-white">(</span><span class="c-green">"ReplicatedStorage"</span><span class="c-white">)</span></div>
+            <br>
+            <div><span class="c-blue">Players</span><span class="c-white">.PlayerAdded:</span><span class="c-yellow">Connect</span><span class="c-white">(</span><span class="c-purple">function</span><span class="c-white">(</span><span class="c-red">player</span><span class="c-white">)</span></div>
+            <div>&nbsp;&nbsp;<span class="c-blue">print</span><span class="c-white">(</span><span class="c-green">"Welcome, "</span> <span class="c-white">..</span> <span class="c-red">player</span><span class="c-white">.Name)</span></div>
+            <div>&nbsp;&nbsp;<span class="c-purple">local</span> <span class="c-blue">char</span> <span class="c-white">=</span> <span class="c-red">player</span><span class="c-white">.Character</span></div>
+            <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="c-white">or</span> <span class="c-red">player</span><span class="c-white">.CharacterAdded:</span><span class="c-yellow">Wait</span><span class="c-white">()</span></div>
+            <div>&nbsp;&nbsp;<span class="c-purple">local</span> <span class="c-blue">humanoid</span> <span class="c-white">=</span> <span class="c-blue">char</span><span class="c-white">:</span><span class="c-yellow">WaitForChild</span><span class="c-white">(</span><span class="c-green">"Humanoid"</span><span class="c-white">)</span></div>
+            <div>&nbsp;&nbsp;<span class="c-blue">humanoid</span><span class="c-white">.WalkSpeed =</span> <span class="c-yellow">20</span></div>
+            <div><span class="c-purple">end</span><span class="c-white">)</span></div>
+            <br>
+            <div><span class="c-gray">-- ✨ Your adventure begins here</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider container"></div>
+
+<!-- STATS -->
+<section>
+  <div class="container">
+    <div class="stats-row">
+      <div class="stat fade-in d1">
+        <span class="stat-number">70M+</span>
+        <span class="stat-label">Daily Active Players</span>
+      </div>
+      <div class="stat fade-in d2">
+        <span class="stat-number">10M+</span>
+        <span class="stat-label">Creators Worldwide</span>
+      </div>
+      <div class="stat fade-in d3">
+        <span class="stat-number">40M+</span>
+        <span class="stat-label">Experiences Built</span>
+      </div>
+      <div class="stat fade-in d4">
+        <span class="stat-number">100%</span>
+        <span class="stat-label">Free to Use</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section>
+  <div class="container">
+    <div class="fade-in" style="text-align:center;max-width:650px;margin:0 auto 1rem;">
+      <p class="section-label">Core Features</p>
+      <h2 class="section-title">Everything You Need to <em>Build Greatness</em></h2>
+    </div>
+    <div class="feature-grid">
+      <div class="feature-card fade-in d1">
+        <span class="feature-icon">🧱</span>
+        <h3>Terrain & Part Builder</h3>
+        <p>Sculpt mountains, oceans, and cities with intuitive terrain tools. Place and manipulate geometric parts in a live 3D viewport — no external software required.</p>
+      </div>
+      <div class="feature-card fade-in d2">
+        <span class="feature-icon">⚙️</span>
+        <h3>Lua Scripting Engine</h3>
+        <p>Bring your world to life with Luau — a fast, typed superset of Lua. From simple door triggers to complex server-client architectures, the power is limitless.</p>
+      </div>
+      <div class="feature-card fade-in d3">
+        <span class="feature-icon">🎨</span>
+        <h3>Material & Texture Studio</h3>
+        <p>Paint your world with realistic PBR materials, custom textures, and a rich library of meshes. Import your own 3D assets and see them come alive in real-time.</p>
+      </div>
+      <div class="feature-card fade-in d1">
+        <span class="feature-icon">🔊</span>
+        <h3>Audio & SFX Suite</h3>
+        <p>Integrate spatial audio, ambient soundscapes, and dynamic music. Choose from thousands of free audio assets in the Creator Marketplace.</p>
+      </div>
+      <div class="feature-card fade-in d2">
+        <span class="feature-icon">🌐</span>
+        <h3>Cloud Publishing</h3>
+        <p>Publish your experience to over 200 countries with one click. Roblox handles all servers, CDN, and matchmaking — you focus purely on the craft.</p>
+      </div>
+      <div class="feature-card fade-in d3">
+        <span class="feature-icon">💰</span>
+        <h3>Monetization Tools</h3>
+        <p>Earn real money through Robux, Developer Exchange (DevEx), and in-experience passes and products. Top creators earn millions every year.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- QUOTE -->
+<div class="container">
+  <div class="quote-block fade-in">
+    <p class="quote-text">The only limit in Roblox Studio is the boundary of your own imagination — and even that can be scripted away.</p>
+    <p class="quote-author">✦ The Roblox Creator Community ✦</p>
+  </div>
+</div>
+
+<!-- SCRIPTING DEEP DIVE -->
+<section>
+  <div class="container">
+    <div class="two-col">
+      <div class="fade-in-left">
+        <p class="section-label">The Language of Worlds</p>
+        <h2 class="section-title"><em>Luau</em> — Scripting for Everyone</h2>
+        <p class="section-body">
+          At the heart of every Roblox experience is Luau — a modern, performant scripting language evolved from Lua. It offers optional static typing, incredible performance, and deep integration with the Roblox Engine. Whether you're writing your first <code style="color:var(--blue-neon);font-size:0.9em;">print("Hello World")</code> or architecting a complex multiplayer system, Luau grows with you.
+        </p>
+        <p class="section-body" style="margin-top:1rem;">
+          Studio's built-in Script Editor features intelligent code completion, syntax highlighting, a full debugger with breakpoints, and a live output console — giving you a professional IDE experience with zero setup.
+        </p>
+      </div>
+      <div class="fade-in-right d2">
+        <div style="padding:1rem 0;">
+          <div class="timeline">
+            <div class="timeline-item fade-in">
+              <div class="timeline-dot">🔨</div>
+              <div class="timeline-content">
+                <h3>Build Your World</h3>
+                <p>Start with the 3D viewport. Place parts, sculpt terrain, import meshes. Make your environment feel real.</p>
+              </div>
+            </div>
+            <div class="timeline-item fade-in d1">
+              <div class="timeline-dot">✍️</div>
+              <div class="timeline-content">
+                <h3>Write Your Logic</h3>
+                <p>Open the script editor and begin coding in Luau. Use events, services, and the DataStore API to build game systems.</p>
+              </div>
+            </div>
+            <div class="timeline-item fade-in d2">
+              <div class="timeline-dot">▶️</div>
+              <div class="timeline-content">
+                <h3>Playtest Instantly</h3>
+                <p>Hit the Play button. Studio simulates your entire game locally — test multiplayer with multiple emulated clients.</p>
+              </div>
+            </div>
+            <div class="timeline-item fade-in d3">
+              <div class="timeline-dot">🚀</div>
+              <div class="timeline-content">
+                <h3>Publish to the World</h3>
+                <p>One click publishes to the Roblox platform. Millions of players can join within minutes of launch.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider container"></div>
+
+<!-- COMMUNITY -->
+<section>
+  <div class="container" style="text-align:center;">
+    <p class="section-label fade-in">The Community</p>
+    <h2 class="section-title fade-in d1" style="margin:0 auto 1.5rem;max-width:600px;">A Global Guild of <em>Builders & Dreamers</em></h2>
+    <p class="section-body fade-in d2" style="margin:0 auto 3rem;">
+      Roblox Studio is backed by one of the most vibrant game-development communities on Earth. The DevForum, Discord servers, YouTube tutorials, and the Creator Marketplace offer an endless stream of knowledge, assets, and inspiration. Find collaborators, commission artists, and share your work with an audience that spans every continent.
+    </p>
+    <div class="feature-grid" style="text-align:left;">
+      <div class="feature-card fade-in d1">
+        <span class="feature-icon">📚</span>
+        <h3>Creator Documentation</h3>
+        <p>Thousands of pages of official guides, API references, and tutorials — from absolute beginner to advanced engine internals.</p>
+      </div>
+      <div class="feature-card fade-in d2">
+        <span class="feature-icon">🏪</span>
+        <h3>Creator Marketplace</h3>
+        <p>Browse millions of free and premium assets: models, audio, plugins, and animations. Sell your own creations and earn Robux.</p>
+      </div>
+      <div class="feature-card fade-in d3">
+        <span class="feature-icon">🤝</span>
+        <h3>Developer Forum</h3>
+        <p>Get help, share knowledge, and collaborate with millions of developers on the official Roblox DevForum community.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DOWNLOAD -->
+<div class="divider container"></div>
+
+<section class="download-section">
+  <div class="orb" style="width:600px;height:600px;background:rgba(37,99,235,0.15);top:50%;left:50%;transform:translate(-50%,-50%);"></div>
+
+  <div class="container" style="position:relative;z-index:2;">
+    <p class="section-label fade-in">Begin Your Journey</p>
+    <h2 class="download-title fade-in d1">Download Roblox Studio</h2>
+    <p class="download-sub fade-in d2">𝐹𝓇𝑒𝑒 𝐹𝑜𝓇𝑒𝓋𝑒𝓇 · 𝒲𝒾𝓃𝒹𝑜𝓌𝓈 & 𝑀𝒶𝒸</p>
+
+    <div class="fade-in d3">
+      <a href="https://www.roblox.com/download/studio" target="_blank" class="download-btn" id="downloadBtn" onclick="handleDownloadClick()">
+        <span class="btn-icon">⬇</span>
+        Download Roblox Studio — Free
+      </a>
+    </div>
+
+    <div style="display:flex;justify-content:center;margin-top:1.5rem;">
+      <div class="success-banner" id="successBanner">
+        <div class="success-check">✓</div>
+        <span>Successfully opened! Welcome to Roblox Studio 🚀</span>
+      </div>
+    </div>
+
+    <p class="fade-in d4" style="margin-top:2rem;font-size:0.8rem;color:rgba(240,244,255,0.35);letter-spacing:0.08em;">
+      Available on Windows & macOS · Requires Roblox account (free) · No credit card needed
+    </p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Roblox Studio</div>
+  <p class="footer-note">This is a fan-made informational page. Roblox Studio is a product of Roblox Corporation.</p>
+</footer>
+
+<script>
+  // ─── STARS ───
+  const starContainer = document.getElementById('stars');
+  for (let i = 0; i < 120; i++) {
+    const s = document.createElement('span');
+    const size = Math.random() * 2.5 + 0.5;
+    s.style.cssText = `
+      width:${size}px; height:${size}px;
+      left:${Math.random() * 100}%;
+      top:${Math.random() * 100}%;
+      --dur:${3 + Math.random() * 5}s;
+      --delay:${Math.random() * 6}s;
+      --max-op:${0.3 + Math.random() * 0.7};
+    `;
+    starContainer.appendChild(s);
+  }
+
+  // ─── INTERSECTION OBSERVER FOR FADE-INS ───
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+  document.querySelectorAll('.fade-in, .fade-in-left, .fade-in-right').forEach(el => observer.observe(el));
+
+  // ─── DOWNLOAD BUTTON ───
+  function handleDownloadClick() {
+    setTimeout(() => {
+      const banner = document.getElementById('successBanner');
+      banner.classList.add('show');
+      banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 600);
+  }
+</script>
+</body>
+</html>
